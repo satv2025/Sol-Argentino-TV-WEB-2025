@@ -145,7 +145,28 @@ const days = [
   "sabado"
 ];
 
-const today = days[new Date().getDay()];
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+
+function getTodaySchedule() {
+  const now = new Date();
+
+  const specialDate = now.toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
+    day: "2-digit",
+    month: "2-digit"
+  });
+
+  const weekDay = now.toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
+    weekday: "long"
+  }).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  return Object.hasOwn(schedules, specialDate)
+    ? specialDate
+    : weekDay;
+}
+
+const today = getTodaySchedule();
 
 /* reloj 24 hs con segundos */
 function actualizarReloj() {
