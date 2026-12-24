@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -12,7 +13,7 @@
   <link rel="stylesheet" href="../assets/css/vidstack/1.css">
   <link rel="stylesheet" href="../assets/css/vidstack/2.css">
 
-  <!-- Tu CSS -->
+  <!-- SATV CSS -->
   <link rel="stylesheet" href="https://solargentinotv.com.ar/assets/css/satv.css">
   <link rel="stylesheet" href="https://solargentinotv.com.ar/assets/css/MPlayer.css">
   <link rel="stylesheet" href="https://solargentinotv.com.ar/assets/css/footer.css">
@@ -71,17 +72,20 @@
         <p>¡Sintonizá ahora Sol Argentino TV en vivo!</p>
 
         <!-- PLAYER -->
-
         <div id="player">
 
-          <media-player id="satv-player" title="Sol Argentino TV – En Vivo" stream-type="live" autoplay playsinline>
+          <media-player
+            id="satv-player"
+            title="Sol Argentino TV – En Vivo"
+            stream-type="live"
+            autoplay
+            playsinline
+          >
             <media-provider></media-provider>
             <media-video-layout live></media-video-layout>
           </media-player>
 
         </div>
-
-
       </div>
     </section>
   </main>
@@ -94,65 +98,50 @@
     </p>
   </footer>
 
-  <!-- Scripts propios -->
-
+  <!-- SATV HLS PLAYER -->
   <script>
     (async () => {
-      // Las 4 URLs reales de SATV
-      const calidades = [
-        {
-          url: "https://rtmp.solargentinotv.com.ar/envivo/satvnavidad.m3u8",
-          resolucion: "640x360",
-          bandwidth: 800000
-        },
-      ];
 
-      // Playlist HLS creada en memoria
-      const lineas = [
-        "#EXTM3U",
-        "#EXT-X-VERSION:3"
-      ];
+      const HLS_URL =
+        "https://rtmp.solargentinotv.com.ar/envivo/satvnavidad.m3u8";
 
-      for (const calidad of calidades) {
-        lineas.push(
-          `#EXT-X-STREAM-INF:BANDWIDTH=${calidad.bandwidth},RESOLUTION=${calidad.resolucion}`,
-          calidad.url
-        );
-      }
-
-      const contenido = lineas.join("\n") + "\n";
-
-      const blob = new Blob([contenido], {
-        type: "application/x-mpegurl"
-      });
-
-      const urlHLS = URL.createObjectURL(blob);
-
-      // Esperar a que Vidstack esté cargado
       await customElements.whenDefined("media-player");
 
       const player = document.getElementById("satv-player");
 
-      // IMPORTANTE: asignar objeto, NO atributo HTML
+      // Registro de errores
+      player.addEventListener("error", (e) => {
+        console.error("SATV | Error de reproducción:", e.detail);
+      });
+
+      // Detectar las calidades disponibles
+      player.addEventListener("qualities-change", () => {
+        const calidades = Array.from(
+          player.qualities,
+          q => q.height + "p"
+        );
+
+        console.log("SATV | Calidades disponibles:", calidades);
+      });
+
+      // Detectar cambios de resolución
+      player.addEventListener("quality-change", (e) => {
+        console.log("SATV | Calidad actual:", e.detail);
+      });
+
+      // Cargar manifiesto maestro generado por Nginx
       player.src = {
-        src: urlHLS,
+        src: HLS_URL,
         type: "application/x-mpegurl"
       };
 
-      player.addEventListener("error", (e) => {
-        console.error("SATV ERROR:", e.detail);
-      });
+      console.log("SATV | HLS inicializado");
+      console.log("SATV | Fuente:", HLS_URL);
 
-      player.addEventListener("qualities-change", () => {
-        console.log(
-          "SATV | Calidades detectadas:",
-          Array.from(player.qualities, q => q.height + "p")
-        );
-      });
-
-      console.log("SATV | Multicalidad HLS inicializada");
     })();
   </script>
+
+  <!-- Scripts propios -->
   <script src="https://solargentinotv.com.ar/assets/js/script.js"></script>
   <script src="https://solargentinotv.com.ar/assets/js/satv-scroll-main.js"></script>
   <script src="https://solargentinotv.com.ar/assets/js/satv-scroll-dropdown.js"></script>
